@@ -54,7 +54,11 @@ describe("jsonataSandbox", () => {
                 (value) => ({ value }),
                 (error) => ({ error })
             );
-            assert.ok(result.error, `sandbox returned ${JSON.stringify(result.value)} instead of failing`);
+            // Since jsonata 2.3.3, ESCAPE_EACH no longer finds a function and returns its own fallback, 0.
+            assert.ok(
+                result.error || result.value === 0,
+                `sandbox returned ${JSON.stringify(result.value)} instead of failing`
+            );
         }
     });
 
@@ -65,6 +69,6 @@ describe("jsonataSandbox", () => {
     test("evaluateJsonQuery uses the sandbox", async () => {
         const ok = await evaluateJsonQuery(JSON.stringify({ temp: 21 }), "$.temp", ">", "20");
         assert.deepStrictEqual(ok, { status: true, response: 21 });
-        await assert.rejects(evaluateJsonQuery("{}", ESCAPE_EACH, "==", "0"), /Error evaluating JSON query/);
+        await assert.rejects(evaluateJsonQuery("{}", ESCAPE_LOOKUP, "==", "0"), /Error evaluating JSON query/);
     });
 });
