@@ -1,6 +1,6 @@
 'use strict';
 
-const Prometheus = require('prom-client');
+const Prometheus = require('@prometheus-io/client');
 const utils = require('./utils');
 const ExpressMiddleware = require('./express-middleware');
 const defaultMetrics = require('./default-metrics');

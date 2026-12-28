@@ -1,4 +1,4 @@
-const { sync: rimrafSync } = require("rimraf");
+const { rmSync } = require("node:fs");
 const Database = require("../server/database");
 const { Settings } = require("../server/settings");
 class TestDB {
@@ -23,7 +23,7 @@ class TestDB {
         Settings.stopCacheCleaner();
         if (this.dataDir) {
             try {
-                rimrafSync(this.dataDir);
+                rmSync(this.dataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
             } catch (e) {
                 console.error("Windows may hold file lock?");
                 console.error(e);

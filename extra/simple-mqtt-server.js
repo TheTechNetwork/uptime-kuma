@@ -1,10 +1,11 @@
+const { Aedes } = require("aedes");
 const { log } = require("../src/util");
 
 const mqttUsername = "louis1";
 const mqttPassword = "!@#$LLam";
 
 class SimpleMqttServer {
-    aedes = require("aedes")();
+    aedes = new Aedes();
     server = require("net").createServer(this.aedes.handle);
 
     /**
@@ -16,9 +17,10 @@ class SimpleMqttServer {
 
     /**
      * Start the MQTT server
-     * @returns {void}
+     * @returns {Promise<void>}
      */
-    start() {
+    async start() {
+        await this.aedes.listen();
         this.server.listen(this.port, () => {
             console.log("server started and listening on port ", this.port);
         });

@@ -1,6 +1,6 @@
 "use strict";
 
-const Prometheus = require("prom-client");
+const Prometheus = require("@prometheus-io/client");
 const { monitorEventLoopDelay, PerformanceObserver } = require("node:perf_hooks");
 const fs = require("node:fs");
 const v8 = require("node:v8");

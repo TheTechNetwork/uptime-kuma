@@ -289,7 +289,7 @@ app.use(function (req, res, next) {
     });
 
     if (isDevEnv()) {
-        app.options("/*", async (request, response) => {
+        app.options("/{*path}", async (request, response) => {
             allowDevOrigin(request, response);
             response.end();
         });
@@ -374,7 +374,7 @@ app.use(function (req, res, next) {
     app.use(betterAuthRouter);
 
     // Universal Route Handler, must be at the end of all express routes.
-    app.get("*", async (_request, response) => {
+    app.get("/{*path}", async (_request, response) => {
         if (_request.originalUrl.startsWith("/upload/")) {
             response.status(404).send("File not found.");
         } else {

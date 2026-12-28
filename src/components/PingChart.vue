@@ -23,7 +23,7 @@
             </ul>
         </div>
         <div class="chart-wrapper" :class="{ loading: loading }">
-            <Line :data="chartData" :options="chartOptions" />
+            <LineChart :data="chartData" :options="chartOptions" />
         </div>
     </div>
 </template>
@@ -60,7 +60,7 @@ Chart.register(
 );
 
 export default {
-    components: { Line },
+    components: { LineChart: Line },
     props: {
         /** ID of monitor */
         monitorId: {

@@ -1,6 +1,6 @@
 import { describe, it, afterEach } from "node:test";
 import assert from "node:assert";
-import promClient from "prom-client";
+import promClient from "@prometheus-io/client";
 import { getPrometheusAPIMiddleware, stopPrometheusMetrics } from "../../server/prometheus.js";
 
 // The names /metrics exposed before the collectors were rewritten (prom-client's defaults

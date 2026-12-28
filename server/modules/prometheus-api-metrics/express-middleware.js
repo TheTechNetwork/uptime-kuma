@@ -1,4 +1,4 @@
-const Prometheus = require('prom-client');
+const Prometheus = require('@prometheus-io/client');
 const utils = require('./utils');
 
 class ExpressMiddleware {

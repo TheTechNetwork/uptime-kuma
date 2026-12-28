@@ -1,10 +1,9 @@
-import { describe, test } from "node:test";
+import { describe, mock, test } from "node:test";
 import assert from "node:assert";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 const { loginRateLimiter, apiRateLimiter } = require("../../server/rate-limiter");
-const perfHooks = require("perf_hooks");
 
 describe("KumaRateLimiter", () => {
     test("pass() allows a request while tokens remain", async () => {
@@ -13,11 +12,8 @@ describe("KumaRateLimiter", () => {
 
     test("removeTokens() reports the remaining tokens", async () => {
         // The limiter refills from performance.now(); freeze it so the two calls see no refill
-        const original = Object.getOwnPropertyDescriptor(perfHooks, "performance");
-        Object.defineProperty(perfHooks, "performance", {
-            configurable: true,
-            value: { now: () => 1000 },
-        });
+        const now = performance.now();
+        const clock = mock.method(performance, "now", () => now);
 
         try {
             const before = await apiRateLimiter.removeTokens(1);
@@ -25,7 +21,7 @@ describe("KumaRateLimiter", () => {
 
             assert.strictEqual(after, before - 1);
         } finally {
-            Object.defineProperty(perfHooks, "performance", original);
+            clock.mock.restore();
         }
     });
 

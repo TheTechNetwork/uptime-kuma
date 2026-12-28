@@ -6,7 +6,7 @@ import type { AddressInfo } from "node:net";
 import express from "express";
 import { createRequire } from "node:module";
 import dayjs from "dayjs";
-import promClient from "prom-client";
+import promClient from "@prometheus-io/client";
 
 // @ts-ignore
 import TestDB from "../mock-testdb";

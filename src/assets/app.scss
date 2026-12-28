@@ -1,5 +1,6 @@
 @import "vars.scss";
 @import "multiselect.scss";
+@import "bootstrap-defaults.scss";
 @import "node_modules/bootstrap/scss/bootstrap";
 
 #app {
@@ -16,6 +17,11 @@
         segoe ui emoji,
         segoe ui symbol,
         noto color emoji;
+}
+
+// Font Awesome 7 icons no longer count padding as part of their size
+#app .svg-inline--fa {
+    box-sizing: border-box;
 }
 
 h1 {
@@ -329,7 +335,7 @@ optgroup {
     }
 
     .table-hover > tbody > tr:hover > * {
-        --bs-table-accent-bg: #070a10;
+        --bs-table-bg-state: #070a10;
         color: $dark-font-color;
     }
 
@@ -653,6 +659,12 @@ $shadow-box-padding: 20px;
     .dark & {
         background-color: rgba($dark-header-bg, 0.9);
     }
+}
+
+// Bootstrap 5.3 also styles .toast-container, which would take our toasts out of their fixed corner
+.Vue-Toastification__container.toast-container {
+    position: fixed;
+    z-index: 9999;
 }
 
 @media (max-width: 770px) {

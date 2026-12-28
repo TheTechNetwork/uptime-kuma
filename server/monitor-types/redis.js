@@ -29,28 +29,20 @@ class RedisMonitorType extends MonitorType {
             });
             client.on("error", (err) => {
                 if (client.isOpen) {
-                    client.disconnect();
+                    client.destroy();
                 }
                 reject(err);
             });
-            client.connect().then(() => {
-                if (!client.isOpen) {
-                    client.emit("error", new Error("connection isn't open"));
-                }
-                client
-                    .ping()
-                    .then((res, err) => {
-                        if (client.isOpen) {
-                            client.disconnect();
-                        }
-                        if (err) {
-                            reject(err);
-                        } else {
-                            resolve(res);
-                        }
-                    })
-                    .catch((error) => reject(error));
-            });
+            client
+                .connect()
+                .then(() => client.ping())
+                .then((res) => {
+                    if (client.isOpen) {
+                        client.destroy();
+                    }
+                    resolve(res);
+                })
+                .catch((error) => reject(error)); // connect() also rejects after an "error" event
         });
     }
 }
