@@ -1,0 +1,16 @@
+// Bootstrap 5.3 takes these colors from CSS variables that only its own dark mode changes.
+// Our dark theme does not use that mode, so keep the Bootstrap 5.1 values, which work in both themes.
+$body-secondary-color: #6c757d; // .text-muted, .form-text, placeholders
+$table-color: currentcolor;
+$table-bg: transparent;
+$modal-content-color: currentcolor;
+$input-border-color: #ced4da;
+$input-group-addon-bg: #e9ecef;
+$form-check-input-border: 1px solid rgba(0, 0, 0, 0.25);
+$form-range-track-bg: #dee2e6;
+$form-file-button-bg: #e9ecef;
+$form-file-button-hover-bg: #dde0e3;
+$dropdown-link-hover-bg: #e9ecef;
+$list-group-hover-bg: #f8f9fa;
+$border-radius-sm: 0.2rem;
+$border-radius-lg: 0.3rem;

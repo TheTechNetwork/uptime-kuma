@@ -1480,8 +1480,8 @@ class Monitor extends BeanModel {
     /**
      * Has status of monitor changed since last beat?
      * @param {boolean} isFirstBeat Is this the first beat of this monitor?
-     * @param {const} previousBeatStatus Status of the previous beat
-     * @param {const} currentBeatStatus Status of the current beat
+     * @param {number} previousBeatStatus Status of the previous beat
+     * @param {number} currentBeatStatus Status of the current beat
      * @returns {boolean} True if is an important beat else false
      */
     static isImportantBeat(isFirstBeat, previousBeatStatus, currentBeatStatus) {
@@ -1515,8 +1515,8 @@ class Monitor extends BeanModel {
     /**
      * Is this beat important for notifications?
      * @param {boolean} isFirstBeat Is this the first beat of this monitor?
-     * @param {const} previousBeatStatus Status of the previous beat
-     * @param {const} currentBeatStatus Status of the current beat
+     * @param {number} previousBeatStatus Status of the previous beat
+     * @param {number} currentBeatStatus Status of the current beat
      * @returns {boolean} True if is an important beat else false
      */
     static isImportantForNotification(isFirstBeat, previousBeatStatus, currentBeatStatus) {

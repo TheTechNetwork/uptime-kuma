@@ -1,4 +1,4 @@
-const PrometheusClient = require("prom-client");
+const PrometheusClient = require("@prometheus-io/client");
 const { log } = require("../src/util");
 const { R } = require("redbean-node");
 const prometheusAPIMetrics = require("./modules/prometheus-api-metrics");

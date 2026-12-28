@@ -298,7 +298,7 @@ test("API", async (t) => {
 
         assert.ok(paths.includes("/api/entry-page"));
         assert.ok(paths.includes("/api/badge/:id/status"));
-        assert.ok(paths.includes("/api/badge/:id/uptime/:duration?"));
+        assert.ok(paths.includes("/api/badge/:id/uptime{/:duration}"));
         assert.ok(paths.includes("/api/info"));
         assert.ok(paths.includes("/api/monitors"));
     });

@@ -8,7 +8,7 @@ import { ZodError } from "zod";
 import { checkLogin as betterAuthCheckLogin } from "./better-auth";
 import type { Request, Response } from "express";
 import type { SASLOptions } from "kafkajs";
-import type { TokenSet } from "openid-client";
+import type { ClientAuth } from "openid-client";
 import type { Bean } from "redbean-node/dist/bean";
 import type { Socket } from "socket.io";
 import type { DetailedPeerCertificate, TLSSocket } from "tls";
@@ -37,10 +37,26 @@ const crypto = require("crypto");
 export const execAsync = promisify(exec);
 export const execFileAsync = promisify(execFile);
 
-interface OidcGrantParams {
-    grant_type: string;
-    scope?: string;
-    audience?: string;
+interface OidcAccessToken {
+    access_token: string;
+    token_type: string;
+    /** Expiry in seconds since the epoch, missing if the provider does not send one */
+    expires_at?: number;
+}
+
+/**
+ * Send the client credentials with HTTP Basic authentication.
+ * openid-client's own ClientSecretBasic also percent-encodes characters like "-", "_" and ".",
+ * which providers that do not decode the credentials reject.
+ * @param clientSecret The oidc/oauth application client secret
+ * @returns Client authentication for openid-client
+ */
+function oidcClientSecretBasic(clientSecret: string): ClientAuth {
+    const encode = (value: string) => encodeURIComponent(value).replace(/%20/g, "+");
+    return (_as, client, _body, headers) => {
+        const credentials = `${encode(client.client_id)}:${encode(clientSecret)}`;
+        headers.set("authorization", `Basic ${Buffer.from(credentials).toString("base64")}`);
+    };
 }
 
 /**
@@ -51,7 +67,7 @@ interface OidcGrantParams {
  * @param scope The scope(s) for which the token should be issued for
  * @param audience The audience for which the token should be issued for
  * @param authMethod The method used to send the credentials. Default client_secret_basic
- * @returns TokenSet promise if the token request was successful
+ * @returns The access token if the token request was successful
  */
 export async function getOidcTokenClientCredentials(
     tokenEndpoint: string,
@@ -60,27 +76,35 @@ export async function getOidcTokenClientCredentials(
     scope: string,
     audience: string,
     authMethod: string = "client_secret_basic"
-): Promise<TokenSet> {
-    const oauthProvider = new oidc.Issuer({ token_endpoint: tokenEndpoint });
-    let client = new oauthProvider.Client({
-        client_id: clientId,
-        client_secret: clientSecret,
-        token_endpoint_auth_method: authMethod,
-    });
+): Promise<OidcAccessToken> {
+    const config = new oidc.Configuration(
+        // Only the token endpoint is known, the issuer is required but not used by this grant
+        { issuer: tokenEndpoint, token_endpoint: tokenEndpoint },
+        clientId,
+        clientSecret,
+        authMethod === "client_secret_post" ? oidc.ClientSecretPost(clientSecret) : oidcClientSecretBasic(clientSecret)
+    );
+    config.timeout = 10;
 
-    // Increase default timeout and clock tolerance
-    client[oidc.custom.http_options] = () => ({ timeout: 10000 });
-    client[oidc.custom.clock_tolerance] = 5;
+    // Token endpoints on a local network are often plain HTTP
+    oidc.allowInsecureRequests(config);
 
-    let grantParams: OidcGrantParams = { grant_type: "client_credentials" };
+    const params: Record<string, string> = {};
     if (scope) {
-        grantParams.scope = scope;
+        params.scope = scope;
     }
 
     if (audience) {
-        grantParams.audience = audience;
+        params.audience = audience;
     }
-    return await client.grant(grantParams);
+
+    const token = await oidc.clientCredentialsGrant(config, params);
+    return {
+        access_token: token.access_token,
+        // openid-client lowercases the type, but some APIs only accept "Bearer"
+        token_type: token.token_type === "bearer" ? "Bearer" : token.token_type,
+        expires_at: token.expires_in === undefined ? undefined : Math.floor(Date.now() / 1000) + token.expires_in,
+    };
 }
 
 type KafkaSaslSetting = SASLOptions | { mechanism?: "None" };
